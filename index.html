@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Uzun Yol</title>
+<meta name="claude:search" content="Uzun Yol, tarayıcıda oynanan özgün bir 3D tır ve otobüs simülasyonu. Oyuncu yük ve yolcu taşır, sınır kapısı, gişe ve kantardan geçer, garaj alır, şoför kiralar, tırını ve dorsesini özelleştirir. Türkiye'de İstanbul, Bursa, İzmir, Konya ve Antalya ile iki hayali komşu ülke bulunur. Yol levhası görünümlü arayüz, gündüz-gece ve hava değişimi. Truck simulator, kamyon oyunu, tır simülatörü.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="Oyun görüntüsü"></canvas>
+<div id="load"><h1>Uzun Yol</h1><p id="lt">Yükleniyor</p><div class="bar"><i id="lb"></i></div></div>
+<main id="title" hidden>
+  <div class="sign"><h1>Uzun Yol</h1><p>Yükünü al, direksiyona geç, kendi filonu kur.</p>
+  <button id="t-go" class="big">Devam et</button><button id="t-new" class="big">Yeni kariyer</button><button id="t-how">Kontroller</button></div>
+</main>
+<div id="hud" hidden>
+  <div id="job" class="plate"></div>
+  <div id="info" class="plate"><b id="mon"></b><span id="clk"></span></div>
+  <div id="top"><button data-a="photo" aria-label="Fotoğraf modu"></button><button data-a="phone" aria-label="Telefon"></button><button data-a="cam" aria-label="Kamera"></button><button data-a="menu" aria-label="Menü"></button></div>
+  <div id="nav" class="plate"><div id="turn"></div><canvas id="mini"></canvas></div>
+  <div id="toasts" aria-live="polite"></div>
+  <button id="use"></button>
+  <div id="proc" class="plate"><span></span><div class="bar"><i></i></div></div>
+  <div id="dash" class="plate"><div id="lim"></div><div id="spd"><b>0</b><small>km/sa</small></div><div id="gr"></div><div id="meters"></div><div id="tell"></div></div>
+  <div id="steer" class="tc" role="slider" aria-label="Direksiyon" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" stroke="#10151a" stroke-width="25"/><circle cx="100" cy="100" r="86" stroke="#39434d" stroke-width="17"/><path d="M18 88A84 84 0 0118 112M182 88A84 84 0 01182 112" stroke="#10151a" stroke-width="19"/><path d="M26 100h46M174 100h-46M100 174v-44" stroke="#10151a" stroke-width="24"/><path d="M28 100h44M172 100h-44M100 172v-42" stroke="#8d99a5" stroke-width="13"/><circle cx="100" cy="100" r="36" fill="#1b2229" stroke="#8d99a5" stroke-width="4"/><path d="M84 114l11-30h10l11 30M100 90v5M100 102v6" stroke="#fff" stroke-width="5"/><path d="M92 14.5h16" stroke="#ffd23a" stroke-width="17" stroke-linecap="butt"/></svg></div>
+  <div id="ped" class="tc"><button id="pb" aria-label="Fren"><svg viewBox="0 0 74 92"><path d="M37 62v26" stroke-width="9"/><rect x="9" y="14" width="56" height="48" rx="9" stroke-width="4"/><path d="M20 27h34M20 38h34M20 49h34" stroke-width="5"/></svg></button><button id="pg" aria-label="Gaz"><svg viewBox="0 0 74 128"><path d="M37 104v18" stroke-width="9"/><path d="M22 12h30a8 8 0 018 9l-6 75a9 9 0 01-9 8H29a9 9 0 01-9-8L14 21a8 8 0 018-9z" stroke-width="4"/><path d="M26 30h22M26 44h22M27 58h20M28 72h18M29 86h16" stroke-width="5"/></svg></button></div>
+  <div id="icons" class="tc"></div>
+  <div id="flash"></div>
+</div>
+<button id="pho" hidden>Fotoğraf modundan çık</button>
+<section id="menu" hidden aria-label="Şirket menüsü"><header><div id="mh"></div><button id="mx" class="big">Sür</button></header><nav id="tabs"></nav><div id="page"></div></section>
+<div id="modal" hidden></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

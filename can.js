@@ -1,0 +1,61 @@
+// Dörtyol'un canlı tarafı: tren, yayalar, gemiler, otobüs hatları, gezi yerleri, altın portakallar, İlk Kurşun Anıtı
+import * as THREE from 'three';
+import {Batch,rng,clamp,lerp,canvasTex,fitText} from './util.js';
+import * as DY from './dortyol.js';
+import {person,mat} from './models.js';
+let X,root,train,walk=[],ships=[],gold=[],goldG,stopG,monu;export const STOPS=[];
+export const LINES=[
+ {n:'1 İstasyon – Çarşı',d:['Dörtyol Tren İstasyonu','Dörtyol Otogarı','Dörtyol 9 Ocak Stadyumu','Dörtyol Belediyesi','Dörtyol Atatürk Parkı']},
+ {n:'2 Ocaklı – Karakese',d:['Yunus Emre Ortaokulu','İlçe Halk Kütüphanesi','Dörtyol Adliyesi','İlk Kurşun Anıtı','Karakese İlkokulu']},
+ {n:'3 Şehir turu',d:['Süleyman Demirel Anadolu Lisesi','Tütüncü Cami','Dörtyol İtfaiye Grup Amirliği','Dörtyol Devlet Hastanesi','Karahasan Paşa Ortaokulu','Yunus Emre Ortaokulu']}];
+const FARE=60,box=(b,...a)=>b.box(...a);
+export function init(x){if(X)return;X=x;root=new THREE.Group();X.scene.add(root);const R=rng(1919);
+  // Ray hattı
+  const P=[];for(const e of DY.E)if(e.c===11&&e.nm)for(let i=0;i<e.x.length;i++){const l=P.at(-1);if(!l||Math.hypot(l[0]-e.x[i],l[1]-e.z[i])>.5)P.push([e.x[i],e.z[i],l?l[2]+Math.hypot(l[0]-e.x[i],l[1]-e.z[i]):0])}
+  if(P.length>9){const loc=new Batch(),wag=new Batch();for(const [b,L,c,s] of [[loc,17,0xb3202a,0xf1efe8],[wag,23,0xf1efe8,0x24507f]]){box(b,2.8,2.5,L,0,2.55,0,c);box(b,2.84,.5,L+.02,0,1.75,0,s);box(b,2.4,.35,L-.6,0,3.95,0,0x8f979b);box(b,2.3,.7,L-3,0,.95,0,0x24282b);if(b===wag)for(let i=0;i<8;i++)box(b,2.88,.8,1.9,0,2.85,-9.6+i*2.75,0x15202a);else for(const k of [1,-1]){box(b,2.3,.85,.1,0,3.05,k*L/2,0x15202a);box(b,1.9,.18,.12,0,1.75,k*L/2,0xffe9b0);box(b,2.88,.8,2,0,3,k*(L/2-1.8),0x15202a)}for(const z of [-L/2+3,L/2-3])for(const o of [-1.1,1.1])b.cyl(.46,.46,2,12,0,.5,z+o,0x3a3f43,0,0,Math.PI/2)}
+    const lg=loc.geo(),wg=wag.geo(),m=new THREE.MeshLambertMaterial({vertexColors:true});train={P,len:P.at(-1)[2],s:0,dir:1,v:24,on:false,cd:8,c:[]};for(let i=0;i<7;i++){const o=new THREE.Mesh(i?wg:lg,m);o.castShadow=true;o.visible=false;root.add(o);train.c.push({m:o,L:i?23:17,off:i?8.5+12.5+(i-1)*24.4+1:0,x:0,z:0,h:0})}}
+  // Yayalar
+  const geo=[0xb8331f,0x2f6fa5,0xd9a322,0x4d5a3f,0x7b4a86,0xe9e6df].map(c=>person(c).geometry);for(let i=0;i<14;i++){const m=new THREE.Mesh(geo[i%6],mat.vc);m.visible=false;root.add(m);walk.push({m,e:null})}
+  // Körfezde bekleyen gemiler
+  const sb=new Batch();box(sb,20,9,120,0,3.5,0,0x7a1f22);box(sb,20.2,2.4,120.2,0,-.2,0,0x2b2f33);box(sb,18,3,12,0,9.5,-50,0xf0efe9);box(sb,16,9,9,0,15,-51,0xf0efe9);box(sb,18,1.4,5,0,20,-50,0x24343c);box(sb,4,6,4,0,22,-54,0xd98a1c);const cc=[0xb3262e,0x24507f,0xd9a322,0x3f6d57,0xc9c5ba];for(let i=0;i<9;i++)for(let j=0;j<3;j++)for(let k=0;k<1+R()*3;k++)box(sb,5.6,2.6,9.6,(j-1)*5.9,9.4+k*2.65,-36+i*10,cc[R()*5|0]);const sg=sb.geo(),sm=new THREE.MeshLambertMaterial({vertexColors:true});
+  for(const z of [-5200,-2600,300,2600]){let x=DY.OX+DY.D.x0+200;while(x<DY.OX&&DY.height(x,z)<=0)x+=60;x-=1100;if(x<DY.OX+DY.D.x0-3000)continue;const m=new THREE.Mesh(sg,sm);m.position.set(x,0,z);m.rotation.y=R()*6;root.add(m);ships.push(m)}
+  // Altın portakallar: her mahallede iki tane, yolla ulaşılabilen sokaklarda
+  goldG=new THREE.Group();root.add(goldG);const gb=new Batch();gb.add(new THREE.IcosahedronGeometry(.95,2),0,0,0,0xffb01c);gb.cyl(.06,.06,.4,6,0,1.05,0,0x5a3b1c);box(gb,.9,.05,.4,.4,1.15,0,0x3f8a34);const gg=gb.geo(),gm=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0xff9500,emissiveIntensity:.45});
+  for(const m of DY.MAH){const g=DY.GAR.find(g=>g.m===m.id),l=DY.E.filter(e=>e.c>1&&e.c<8&&e.len>45);let n=0;for(let t=0;t<900&&n<2;t++){const e=l[R()*l.length|0],p=DY.at(e,e.len/2);if(DY.mahAt(p.x,p.z)!==m||gold.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<220)||g&&Math.hypot(g.x-p.x,g.z-p.z)<90)continue;const r=DY.route(DY.GAR[7].x,DY.GAR[7].z,0,p);if(!r)continue;const o=new THREE.Mesh(gg,gm);o.visible=false;o.position.set(p.x,DY.surface(p.x,p.z,{}).y+1.7,p.z);goldG.add(o);gold.push({id:gold.length,x:p.x,z:p.z,m:m.id,o,nm:e.nm});n++}}
+  monument();DY.OVER.push(over)}
+function flagTex(){return canvasTex(384,256,(g,w,h)=>{g.fillStyle='#e30a17';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.beginPath();g.arc(w*.333,h/2,h/4,0,7);g.fill();g.fillStyle='#e30a17';g.beginPath();g.arc(w*.333+h/16,h/2,h/5,0,7);g.fill();g.fillStyle='#fff';g.beginPath();const cx=w*.333+h/16+h*.333,r=h/8;for(let i=0;i<10;i++){const a=Math.PI+i*Math.PI/5,q=i%2?r*.382:r;g[i?'lineTo':'moveTo'](cx+Math.cos(a)*q,h/2+Math.sin(a)*q)}g.fill()})}
+function monument(){const p=DY.POI.find(p=>p.name==='İlk Kurşun Anıtı');if(!p)return;let d=9,x,z;for(;d<30;d+=2){x=p.x-Math.sin(p.h)*d;z=p.z-Math.cos(p.h)*d;const n=DY.near(x,z,14);if(!DY.building(x,z,7)&&(!n||n.d>n.e.w/2+5.5))break}
+  const g=new THREE.Group(),b=new Batch();box(b,9,.5,9,0,.1,0,0xc9c2b2);box(b,6.6,.5,6.6,0,.55,0,0xd8d2c4);box(b,3,2.4,3,0,2,0,0xb9b0a0);b.add(new THREE.CylinderGeometry(.55,1.25,9,4,1),0,7.7,0,0xe6e0d3);b.add(new THREE.ConeGeometry(.56,1,4),0,12.7,0,0xd9a322);b.cyl(.08,.1,11,8,3.6,5.8,-2,0xd4d9dc);g.add(b.mesh(mat.vc));
+  const t=canvasTex(512,256,(c,w,h)=>{c.fillStyle='#2b2f33';c.fillRect(0,0,w,h);c.strokeStyle='#d9a322';c.lineWidth=6;c.strokeRect(10,10,w-20,h-20);c.fillStyle='#f4e6c0';c.textAlign='center';c.textBaseline='middle';fitText(c,'İLK KURŞUN',w/2,82,440,64);fitText(c,'19 Aralık 1918',w/2,150,440,42);fitText(c,'Dörtyol, Hatay',w/2,202,440,34)});const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.7,1.35),new THREE.MeshLambertMaterial({map:t}));pl.position.set(0,2.1,1.52);g.add(pl);
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(3.6,2.4,8,1),new THREE.MeshLambertMaterial({map:flagTex(),side:2}));f.position.set(5.45,10,-2);g.add(f);const y=DY.height(x,z);g.position.set(x,Math.max(y,1.4),z);g.rotation.y=p.h;root.add(g);monu={g,f,x,z}}
+export const show=v=>{if(root)root.visible=v};
+// --- Tren ---
+const onRail=s=>{const P=train.P;let a=0,b=P.length-1;while(b-a>1){const m=a+b>>1;P[m][2]<=s?a=m:b=m}const t=clamp((s-P[a][2])/((P[b][2]-P[a][2])||1),0,1);return[lerp(P[a][0],P[b][0],t),lerp(P[a][1],P[b][1],t)]};
+export const trainSt=()=>train;
+export function callTrain(ahead=700){const T=X.T;let bs=0,bd=1e9;for(let s=0;s<train.len;s+=40){const q=onRail(s),d=Math.hypot(q[0]-T.x,q[1]-T.z);if(d<bd){bd=d;bs=s}}if(bd>900)return false;train.dir=Math.random()<.5?1:-1;let s=bs-train.dir*ahead;if(s<170||s>train.len-170){train.dir*=-1;s=bs-train.dir*ahead}train.s=clamp(s,0,train.len);train.on=true;train.near=bd;train.told=false;return true}
+function railTick(dt){const t=train;if(!t)return;const T=X.T;if(!t.on){t.cd-=dt;if(t.cd<0)t.cd=callTrain()?55+Math.random()*60:6;return}
+  t.s+=t.v*dt*t.dir;let md=1e9;for(const c of t.c){const s=t.s-t.dir*c.off,a=s+t.dir*(c.L/2-3),b=s-t.dir*(c.L/2-3);c.m.visible=Math.min(a,b)>0&&Math.max(a,b)<t.len;if(!c.m.visible){c.x=1e9;continue}const p=onRail(a),q=onRail(b),y=v=>Math.max(DY.height(v[0],v[1]),1.4)+.16,ya=y(p),yb=y(q);c.x=(p[0]+q[0])/2;c.z=(p[1]+q[1])/2;c.h=Math.atan2(p[0]-q[0],p[1]-q[1]);c.m.position.set(c.x,(ya+yb)/2,c.z);c.m.rotation.set(-Math.atan2(ya-yb,c.L-6),c.h,0,'YXZ');md=Math.min(md,Math.hypot(c.x-T.x,c.z-T.z))}
+  if(md<330&&!t.told){t.told=true;for(const f of [311,392])X.AU.beep(f,1.3,.1,'sawtooth');const n=railDist(T.x,T.z);if(n<70)X.toast('Tren geliyor, raydan uzak dur')}
+  if(md<120){t.k=(t.k||0)-dt;if(t.k<0){t.k=.34;X.AU.click()}}
+  for(const c of X.cars())for(const w of t.c){const dx=w.x-c.x,dz=w.z-c.z,s=Math.sin(c.h),k=Math.cos(c.h),f=dx*s+dz*k;if(f>0&&dx*dx+dz*dz<1100&&Math.hypot(dx-s*f,dz-k*f)<16){c.v=Math.max(0,c.v-14*dt);break}}
+  const last=t.s-t.dir*175;if(last<0&&t.dir<0||last>t.len&&t.dir>0||md>1500){t.on=false;for(const c of t.c){c.m.visible=false;c.x=1e9}}}
+const railDist=(x,z)=>{let b=1e9;for(let i=1;i<train.P.length;i++){const [ax,az]=train.P[i-1],[bx,bz]=train.P[i],l=(bx-ax)**2+(bz-az)**2||1,t=clamp(((x-ax)*(bx-ax)+(z-az)*(bz-az))/l,0,1);b=Math.min(b,Math.hypot(ax+(bx-ax)*t-x,az+(bz-az)*t-z))}return b};
+// Çarpışma: tren ve anıt. {nx,nz,p,train}
+export function hit(x,z){if(monu){const dx=x-monu.x,dz=z-monu.z,d=Math.hypot(dx,dz);if(d<5.8&&d>.01)return{nx:dx/d,nz:dz/d,p:5.8-d}}if(train?.on)for(const c of train.c){const dx=x-c.x,dz=z-c.z;if(dx*dx+dz*dz>260)continue;const s=Math.sin(c.h),k=Math.cos(c.h),f=dx*s+dz*k,r=dx*k-dz*s;if(Math.abs(f)<c.L/2+1&&Math.abs(r)<2.6){const q=r<0?-1:1;return{nx:k*q,nz:-s*q,p:2.6-Math.abs(r),train:1}}}return null}
+// --- Yayalar ---
+function people(dt){const T=X.T,night=X.hour()<6||X.hour()>22;walk.forEach((w,i)=>{if(!w.e){if(night&&i>3||Math.random()>dt*3)return;const a=Math.random()*6.28,r=35+Math.random()*95,n=DY.near(T.x+Math.cos(a)*r,T.z+Math.sin(a)*r,30,1);if(!n||n.e.c<2||n.e.c>7||n.e.len<25||!DY.building(n.x,n.z,45))return;w.e=n.e;w.s=n.s;w.d=Math.random()<.5?1:-1;w.k=Math.random()<.5?1:-1;w.v=1+Math.random()*.6;w.o=0;w.m.visible=true}
+    w.s+=w.v*w.d*dt;if(w.s<1||w.s>w.e.len-1){w.d*=-1;w.s=clamp(w.s,1,w.e.len-1)}const p=DY.at(w.e,w.s,w.k*(w.e.w/2+.95+w.o)),dx=p.x-T.x,dz=p.z-T.z,D=Math.hypot(dx,dz);if(D>190){w.e=null;w.m.visible=false;return}
+    const f=dx*Math.sin(T.h)+dz*Math.cos(T.h),l=Math.abs(dx*Math.cos(T.h)-dz*Math.sin(T.h)),near=f>-14&&f<9&&l<3.1;w.o=clamp(w.o+(near?6:-1)*dt,0,3);w.ph=(w.ph||0)+dt*w.v*5;w.m.position.set(p.x,DY.surface(p.x,p.z,w.b||(w.b={})).y+.03+Math.abs(Math.sin(w.ph))*.05,p.z);w.m.rotation.set(0,Math.atan2(p.tx*w.d,p.tz*w.d),Math.sin(w.ph)*.05)})}
+// --- Otobüs hattı ---
+export const GEZ=()=>DY.POI;
+function stopOf(name){const q=DY.POI.find(p=>p.name===name);if(!q)return null;let b=null,bd=1e9;for(const e of DY.E){if(e.c>5||e.len<30)continue;const p=DY.at(e,e.len/2),d=Math.hypot(p.x-q.x,p.z-q.z);if(d<bd){bd=d;b=e}}const p=DY.at(b,b.len/2),lat=b.ow?0:b.w/4;return{name,x:p.x-p.tz*lat,z:p.z+p.tx*lat,h:Math.atan2(p.tx,p.tz),e:b,sx:p.x-p.tz*(b.w/2+1.2),sz:p.z+p.tx*(b.w/2+1.2)}}
+export function startLine(i){const L=LINES[i],st=L.d.map(stopOf).filter(Boolean);return{id:i,n:L.n,st,k:0,on:0,sum:0,wait:3+Math.random()*7|0}}
+export function drawStop(l){if(stopG){root.remove(stopG);stopG=null}if(!l)return;const s=l.st[l.k];stopG=new THREE.Group();const b=new Batch();b.cyl(.06,.06,3,8,0,1.5,0,0x9aa2a6);box(b,.9,.9,.08,0,3.1,0,0x0b4c9e);box(b,.62,.4,.1,0,3.14,0,0xffffff);box(b,3.6,.12,1.5,2.6,2.6,-.4,0x24507f);for(const x of [1,4.2])b.cyl(.05,.05,2.6,6,x,1.3,-1,0x9aa2a6);box(b,3,.1,.5,2.6,.5,-.8,0x8a5a34);stopG.add(b.mesh(mat.vc));for(let i=0;i<l.wait;i++){const m=person([0xb8331f,0x2f6fa5,0xd9a322,0x7b4a86][i%4]);m.position.set(1+i*.62,0,.15+(i%2)*.4);stopG.add(m)}stopG.position.set(s.sx,DY.surface(s.sx,s.sz,{}).y,s.sz);stopG.rotation.y=s.h-Math.PI/2;root.add(stopG)}
+export const fare=FARE;
+// --- Portakal ve gezi ---
+export const golds=()=>gold;
+function over(g,x,z,span){for(const q of gold)if(!X.S().por?.includes(q.id)&&Math.hypot(q.x-x,q.z-z)<Math.min(span,260)){g.fillStyle='#ff9d00';g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(q.x,q.z,11,0,7);g.fill();g.stroke()}if(train?.on)for(const c of train.c)if(Math.abs(c.x-x)<span&&Math.abs(c.z-z)<span){g.save();g.translate(c.x,c.z);g.rotate(-c.h);g.fillStyle='#b3202a';g.fillRect(-4,-c.L/2,8,c.L);g.restore()}}
+let gt=0;export function tick(dt,time){if(!X)return;const S=X.S(),T=X.T;railTick(dt);people(dt);ships.forEach((m,i)=>{m.position.y=Math.sin(time*.5+i)*.3;m.rotation.z=Math.sin(time*.4+i)*.008});
+  if(monu){const a=monu.f.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i)+1.8;a.setZ(i,Math.sin(time*4-x*1.7)*.12*x/1.8)}a.needsUpdate=true}
+  for(const q of gold){const got=S.por?.includes(q.id),d=got?1e9:Math.hypot(q.x-T.x,q.z-T.z);q.o.visible=d<500;if(d<500){q.o.rotation.y=time*1.6;q.o.position.y+=Math.sin(time*2)*.0}if(d<5.5||d<9&&Math.hypot(q.x-T.x-Math.sin(T.h)*4,q.z-T.z-Math.cos(T.h)*4)<4){S.por=[...(S.por||[]),q.id];X.AU.cash();const n=S.por.length;X.money(2000,'Altın portakal, '+n+' / '+gold.length);if(n===gold.length)X.money(75000,'Bütün altın portakallar sende')}}
+  gt-=dt;if(gt<0){gt=.5;for(const p of DY.POI)if(Math.hypot(p.x-T.x,p.z-T.z)<26&&!S.gez?.includes(p.name)){S.gez=[...(S.gez||[]),p.name];X.AU.ok();X.money(400,p.name+' gezildi, '+S.gez.length+' / '+DY.POI.length);if(S.gez.length===DY.POI.length)X.money(40000,'Dörtyol’u karış karış gezdin')}}}
