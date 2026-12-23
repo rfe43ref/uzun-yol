@@ -6,7 +6,7 @@ Tarayıcıda çalışan, telefona uygun 3D tır oyunu. Yük taşı, şirketini b
 
 - 11 şehir, sınır kapıları, gişeler, köprü, tünel ve dinlenme tesisleri
 - 12 tır, kişisel dorseler, kaplamalar, alt neon ve onlarca eklenti
-- Birebir ölçekte Dörtyol: 13 mahalle, garajlar, halk otobüsü hatları, tren, altın portakallar
+- Birebir ölçekte Dörtyol: 13 mahalle, garajlar, mahalle işleri, halk otobüsü hatları, tren, altın portakallar
 - Şirket, filo, kredi, görevler ve park yarışması
 
 ## Çalıştırma
