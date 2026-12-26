@@ -12,7 +12,7 @@ import {ik} from './ikon.js';
 import * as G from './girdi.js';
 import * as M from './mini.js';
 import * as S from './ses.js';
-import {vanBoya,vanDetay,vanYazi} from './van.js';
+import {vanBoya,vanDetay,vanYazi,tabela} from './van.js';
 import {M as SM} from './sehirdoku.js';
 const PI=Math.PI,C0=new THREE.Color(),sik=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),yum=t=>t*t*(3-2*t);
 const ZEM={parke:'ahsap',laminat:'ahsap',tahta:'ahsap',dikparke:'ahsap',cim:'cim',hali:'hali'};
@@ -24,7 +24,7 @@ const DOLAP={pasaj:[['atolye','celikdolap',3.12,.4,0],['kuyumcu','gardrop',.4,.7
 export class Yer{
   constructor(c){Object.assign(this,c);this.kam=c.kam;this.x=0;this.z=0;this.t=0;this.kisiler=[];this.kameralar=[];this.lazerler=[];this.et=[];this.can=[];this.van=[];this.boy=1.62}
   async kur(ad,il){const R=this.R=await this.dun.kur(ad,this.ek,il);this.ad=ad;const Y=this.Y=YER[ad];this.is=IS.find(i=>i.yer===ad)||null;this.grup=this.dun.g;this.kapilar=R.kapilar;this.guc=1;this.zorluk=.82+.09*(this.is?.zor||1)+Math.min(.25,(K.isler[ad]?.kez||0)*.06);U.uAlarm.value=0;U.uSis.value.set('#0c1016');this.sahne.fog=new THREE.FogExp2('#0d1117',.0075);
-    this.ekDolap(ad,R);for(const k of R.kapilar)this.kapi(k);for(const p of R.pencereler)this.pencere(p);this.zem=new Zemin(R,R.kapilar);
+    if(Y.tabela)this.grup.add(tabela(Y.tabela));this.ekDolap(ad,R);for(const k of R.kapilar)this.kapi(k);for(const p of R.pencereler)this.pencere(p);this.zem=new Zemin(R,R.kapilar);
     this.isle();this.anahtarlar();
     const[o,x,z,yn]=Y.giris,r=o==='dis'?R.dis:R.O[R.no[o]];this.x=(o==='dis'?R.dis.x:r.x0)+x;this.z=(o==='dis'?R.dis.z:r.z0)+z;this.yon=yn;this.pit=-.04;this.vx=this.vz=0;this.adim=0;this.sal=0;this.egik=false;this.fener=false;this.gizli=false;this.bitti=false;this.alarmda=false;this.sn=null;this.goruldum=0;this.sure=0;this.kart=0;this.kamKapali=0;this.lazKapali=0;this.telsizKes=0;this.acilmis=new Set();this.gurlu=0;this.bozN=6;this.bozL=[];this.idd=this.is?iddia(ad):null;this.iddB='';this.fenerK=this.sigK=this.bozK=0;this.hedefTamam=false;this.kap=K.alet.canta?24:14;this.sars=0;this.ilerle=null;this.uy=0;
     if(this.is){for(const t of Y.kisiler||[])this.kisiler.push(new Insan(this,t));this.polG=this.polT=this.vurT=this.bogN=0;this.bog=null;for(const k of this.kisiler)this.kisiEt(k);if(Y.kopek)this.kopek=new Kopek(this,Y.kopek);for(const t of Y.kameralar||[])this.kameralar.push(new Kamera(this,t));for(const t of Y.lazerler||[])this.lazerler.push(new Lazer(this,t))}

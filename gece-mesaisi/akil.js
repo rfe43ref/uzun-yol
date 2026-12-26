@@ -4,6 +4,8 @@ import {Kisi} from './kisi.js';
 import {Yigin,YON} from './kur.js';
 import * as S from './ses.js';
 const PI=Math.PI,aci=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a},rnd=(a,b)=>a+Math.random()*(b-a),YONA={K:PI,G:0,D:PI/2,B:-PI/2},R0=new THREE.Color();
+// Otel misafiri kendi evinde değil, sözleri başka
+const OTEL={a_hirsiz:['a_otel1','İmdat! Odama hırsız girdi!'],a_polis:['a_otel2','Resepsiyon! Odamda biri var, polis çağırın!'],a_ses:['a_otel3','Koridordan mı geldi o ses?']};
 export class Insan{
   constructor(o,t){this.o=o;this.t=t;this.polis=t.polis;this.k=new Kisi(t.m);o.grup.add(this.k.g);this.bekci=t.m==='guvenlik';this.ad=t.id;this.f=0;this.uy=0;this.sno=0;this.v=0;this.hv=0;this.yol=[];this.son=null;this.bk=0;this.say=Math.random();this.dbek=0;this.kon=0;this.ilk=true;this.rota=t.rota.map(r=>this.nokta(r));this.hiz=this.bekci?1.35:1.1;this.kosHiz=this.bekci?3.55:2.75;if(t.polis)this.hiz=1.9;this.sn=0;this.kay=0;this.by=0;this.adimT=0;this.tk=0;
     if(t.yatak){const b=o.R.nesne.find(n=>n.o.yatan&&o.R.O[n.oda].ad===t.yatak);this.bed=b;const s=Math.sin(b.rot),c=Math.cos(b.rot),yx=b.en[0]*.24;this.bx=b.x+s*1.12+c*yx;this.bz=b.z+c*1.12-s*yx;const y=o.zem.yakin(b.x+c*(b.en[0]/2+.5),b.z-s*(b.en[0]/2+.5));this.kx=o.zem.kx(y);this.kz=o.zem.kz(y);this.x=this.bx;this.z=this.bz;this.yon=b.rot;this.d='uyku';this.uyanis=t.uyanir||1e9;
@@ -15,7 +17,7 @@ export class Insan{
       let e=0,eu=-1;this.rota.forEach((q,i)=>{const u=Math.hypot(q.x-o.x,q.z-o.z);if(u>eu+1){eu=u;e=i}});const dd=o.R.O[this.rota[0].oda].dis;if(dd)this.sno=e;const r=this.rota[this.sno];this.x=r.x;this.z=r.z;this.yon=r.yon??0;this.d='rota';this.vardi=true;this.bekle=dd?rnd(0,2):rnd(9,14)}
     this.yaz()}
   nokta([oda,x,z,b,y]){const r=this.o.R.O[this.o.R.no[oda]],k=this.o.zem.yakin(r.x0+x,r.z0+z);return{x:this.o.zem.kx(k),z:this.o.zem.kz(k),b,yon:y?YONA[y]:null,oda:r.i}}
-  soyle(k,metin){if(this.kon>0&&k[0]!=='!')return;k=k.replace('!','');const s=S.cal(k,{x:this.x,z:this.z,m:20,v:1,k:this.o.duvarArkasi(this.x,this.z)?900:0,r:0});this.kon=2.4;if(Math.hypot(this.x-this.o.x,this.z-this.o.z)<15)this.o.ui.konus(this.ad,metin);return s}
+  soyle(k,metin){if(this.kon>0&&k[0]!=='!')return;k=k.replace('!','');const ot=this.t.otel&&OTEL[k];if(ot)[k,metin]=ot;const s=S.cal(k,{x:this.x,z:this.z,m:20,v:1,k:this.o.duvarArkasi(this.x,this.z)?900:0,r:0});this.kon=2.4;if(Math.hypot(this.x-this.o.x,this.z-this.o.z)<15)this.o.ui.konus(this.ad,metin);return s}
   git(x,z){this.yol=this.o.zem.yol(this.x,this.z,x,z)||[];this.kay=0;return this.yol.length>0}
   // Oyuncuyu ne kadar görüyor (saniyede farkındalık artışı)
   arkada(){return['rota','git','suphe','ara','salter','gider','yataga'].includes(this.d)&&Math.abs(aci(Math.atan2(this.o.x-this.x,this.o.z-this.z)-this.yon))>1.6}
