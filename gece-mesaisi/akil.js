@@ -60,7 +60,7 @@ export class Insan{
     this.yaz()}
   isikKapa(){if(this.yakti){for(const i of this.yakti)this.o.lamba(i,0,this);this.yakti.clear()}}
   yaz(){const g=this.k.g,yt=this.d==='uyku'||this.d==='kalk'&&!this.kalkti;g.rotation.order='YXZ';if(yt){g.position.set(this.x,this.bed.en[1]*.69,this.z);g.rotation.set(-PI/2,this.yon,0)}else if(this.d==='baygin'){const u=this.dus*this.dus;g.position.set(this.x,.13*u,this.z);g.rotation.set(-PI/2*u,this.yon,0)}else{g.position.set(this.x,this.o.R.O[0]&&this.o.dun.oda(this.x,this.z).dis?-.02:0,this.z);g.rotation.set(0,this.yon,0)}}
-  sil(){this.k.sil();this.ort?.removeFromParent()}
+  sil(){this.k.sil();this.ort?.traverse(o=>o.geometry?.dispose());this.ort?.removeFromParent()}
 }
 // Köpek: uyur, duyar, havlar ve bekçiyi çağırır; mama yerse susar
 export class Kopek{

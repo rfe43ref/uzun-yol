@@ -71,6 +71,16 @@ export const turu=k=>Object.keys(TUR).find(t=>TUR[t].includes(k))||'antika';
 export function ragbet(g){const T=['taki','sanat','antika','elektronik','kulce'],r=n=>{const s=Math.sin(n*127.1+3.7)*43758.5453;return s-Math.floor(s)},c=T[Math.floor(r(g)*5)],a=T.filter(t=>t!==c)[Math.floor(r(g+50)*4)];return{cok:c,az:a}}
 export const kat=(k,g)=>{const t=turu(k),r=ragbet(g);return t==='nakit'?1:.62*(t===r.cok?1.35:t===r.az?.75:1)};
 // Üç gecede bir yağmur yağar
+// Gecenin iddiası: her gece her işe başka bir ek şart. d: durum {gorul,alarm,sure,parca,fener,sigorta,boz,bitis}
+const SURE={cinar:5,pasaj:6,liman:7,villa:8,mezat:8,muze:9,banka:12},PARCA={cinar:6,pasaj:7,liman:8,villa:9,mezat:9,muze:9,banka:9};
+const IDDIA=[
+  y=>({k:'gorunme',ad:'Kimseye görünme',bozuldu:d=>d.gorul?'biri seni gördü':0}),
+  y=>({k:'sure',ad:SURE[y]+' dakikada işi bitirip çık',bozuldu:d=>d.sure>SURE[y]*60?'süre doldu':0}),
+  y=>({k:'fener',ad:'Fenerini hiç açma',bozuldu:d=>d.fener?'fenerini açtın':0}),
+  y=>({k:'parca',ad:'En az '+PARCA[y]+' parça mal çıkar',bozuldu:d=>d.bitis&&d.parca<PARCA[y]?d.parca+' parça çıkardın':0}),
+  y=>({k:'sigorta',ad:'Elektriğe dokunma',bozuldu:d=>d.sigorta?'elektriği kestin':0}),
+  y=>({k:'boz',ad:'Hiç bozuk para atma, alarm çaldırma',bozuldu:d=>d.boz?'para attın':d.alarm?'alarm çaldı':0})];
+export const iddia=(y,g=K.gece)=>{const n=IS.findIndex(i=>i.yer===y),L=y==='villa'?IDDIA.filter((_,i)=>i!==4):IDDIA,o=L[(g*7+n*2)%L.length](y);o.odul=Math.max(3000,Math.round(IS[n].odul*.3/500)*500);return o};
 export const yagis=g=>g%3===2;
 export const acikMi=i=>IS[i].once===0||Object.keys(K.isler).filter(y=>K.isler[y].bitti).length>=IS[i].once;
 
