@@ -17,7 +17,7 @@ void odaOku(float o){int i=int(o+.5);vec4 a=texelFetch(uDurum,ivec2(i,0),0),b=te
 const FC=`precision highp sampler2DArray;uniform vec3 uAy,uSis;uniform float uAlarm;varying vec3 vKn;varying vec3 vSp;varying float vGuc;varying vec3 vDk;
 vec3 pismis(vec3 l){l*=l*6.;return l.r*vKn+l.g*uAy+l.b*vSp+vec3(1.,.09,.05)*(l.r*.42+l.b*.25)*uAlarm;}`;
 const BITIR=`#include <lights_fragment_maps>
-vec3 pis=pismis(pIsik);irradiance+=pis+vec3(.125,.155,.21)*(.62+.38*dot(normal,(viewMatrix*vec4(.35,.85,.39,0.)).xyz));iblIrradiance*=0.;radiance*=min(2.2,dot(pis,vec3(.4))+.02);`;
+vec3 pis=pismis(pIsik);irradiance+=pis+vec3(.17,.205,.265)*(.62+.38*dot(normal,(viewMatrix*vec4(.35,.85,.39,0.)).xyz));iblIrradiance*=0.;radiance*=min(2.2,dot(pis,vec3(.4))+.02);`;
 const SISP=`#ifdef USE_FOG
 float sf=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,sf);
 #endif`;

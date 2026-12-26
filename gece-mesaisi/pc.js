@@ -12,6 +12,9 @@ const bitti=y=>K.isler[y]?.bitti;
 export const harca=n=>{if(K.para+K.kasa<n)return false;const a=Math.min(K.para,n);K.para-=a;K.kasa-=n-a;yaz();return true};
 // ---- Mesajlar ----
 function mesajlar(){const L=[{k:'Tuncay',b:'Hoş geldin',m:'Dostum, minibüs kapıda, takımın masada. İlk işin Çınar Sokak’ta. Sessiz ol, kimseye görünme. Topladığın malı Rıza Usta alır.'},{k:'Rıza',b:'Dükkân kuralları',m:'Her gece bir malın alıcısı çok olur, birinin az. Bilgisayarda yazar. İstersen fiyatta diren ama sabrımı da zorlama.'}];
+  L.push({k:'Tuncay',b:'Cebindeki bozuk para',m:'Her işe altı bozuk parayla girersin. Yere atarsan bekçi sesin geldiği yere bakmaya gider, sen de arkasından geçersin.'});
+  if(bitti('cinar'))L.push({k:'Tuncay',b:'Kurye işi',m:'Paran azsa minibüse binip kurye işini seç. Paketi alıp süresinde götürürsen tam öder, geç kalırsan yarısını verir.'});
+  if(bitti('pasaj'))L.push({k:'Tuncay',b:'Uyku spreyi',m:'Karaborsaya uyku spreyi geldi. Bekçiye arkadan yaklaşıp sıkarsan bir dakika kadar uyur. Öbür bekçi onu yerde görürse herkes uyanır, dikkat et.'},{k:'Tuncay',b:'Yağmurlu geceler',m:'Yağmur yağarken ayak seslerin daha az duyulur. Bilgisayardaki haberlerde hava yazar, zor işi o geceye bırak.'});
   if(bitti('cinar'))L.unshift({k:'Tuncay',b:'Temiz işti',m:'Çınar Sokak’ı konuşuyorlar. Çarşıdaki pasaj sırada. Orada fenerli bir bekçi ve kamera var, sigortayı aklında tut. Karaborsadan ayakkabı alırsan daha az duyulursun.'});
   if(bitti('pasaj'))L.unshift({k:'Tuncay',b:'Liman',m:'Limandaki antrepoda gümrüğün el koyduğu dizüstüler duruyor. Çantanda yer aç, dört tanesi yeter. Kart bekçi odasındaki dolapta.'});
   if(bitti('liman'))L.unshift({k:'Nur',b:'Tanışalım',m:'Tuncay seni övdü. Ben sipariş üzerine çalışırım. Yalıtepe’de bir tablo var, müşterim bekliyor. Bahçede köpek geziyor, mama al.'});
