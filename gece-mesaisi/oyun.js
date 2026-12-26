@@ -6,7 +6,7 @@ import {U,MT,geoEsya} from './dunya.js';
 import {Zemin,RAD} from './carp.js';
 import {Insan,Kopek,Kamera,Lazer} from './akil.js';
 import {Kisi,kisiMat} from './kisi.js';
-import {K,ALET,EVES,IS,yagis,kilo,deger,tl} from './isler.js';
+import {K,yaz,ALET,EVES,KEDI,KEDI_ODUL,IS,yagis,kilo,deger,tl} from './isler.js';
 import {ui,titre,$} from './arayuz.js';
 import {ik} from './ikon.js';
 import * as G from './girdi.js';
@@ -24,7 +24,7 @@ export class Yer{
     this.isle();this.anahtarlar();
     const[o,x,z,yn]=Y.giris,r=o==='dis'?R.dis:R.O[R.no[o]];this.x=(o==='dis'?R.dis.x:r.x0)+x;this.z=(o==='dis'?R.dis.z:r.z0)+z;this.yon=yn;this.pit=-.04;this.vx=this.vz=0;this.adim=0;this.sal=0;this.egik=false;this.fener=false;this.gizli=false;this.bitti=false;this.alarmda=false;this.sn=null;this.goruldum=0;this.sure=0;this.kart=0;this.kamKapali=0;this.lazKapali=0;this.telsizKes=0;this.acilmis=new Set();this.gurlu=0;this.bozN=6;this.bozL=[];this.hedefTamam=false;this.kap=K.alet.canta?24:14;this.sars=0;this.ilerle=null;this.uy=0;
     if(this.is){for(const t of Y.kisiler||[])this.kisiler.push(new Insan(this,t));for(const k of this.kisiler)this.et.push({p:()=>[k.x,1.25,k.z],r:1.7,var:()=>K.adet.sprey>0&&k.arkada(),ad:()=>['sprey','Uyut',K.adet.sprey+' sprey kaldı'],f:()=>{K.adet.sprey--;k.bayilt()}});if(Y.kopek)this.kopek=new Kopek(this,Y.kopek);for(const t of Y.kameralar||[])this.kameralar.push(new Kamera(this,t));for(const t of Y.lazerler||[])this.lazerler.push(new Lazer(this,t))}
-    if(ad==='dukkan')this.satici();if(ad==='ev')for(const k in K.evim)if(EVES[k])this.evKoy(k);this.el();this.fenerKur();this.hazirla()}
+    if(ad==='dukkan')this.satici();if(ad==='ev')for(const k in K.evim)if(EVES[k])this.evKoy(k);if(ad==='ev')this.kediRaf();else if(KEDI[ad]&&!K.kedi[ad])this.kediSakla();this.el();this.fenerKur();this.hazirla()}
   // Işık kaynakları sabit sayıda kalır, yoksa gölgelendirici yeniden derlenir
   fenerKur(){if(LS){this.L=LS;return}const f=(g)=>{const l=new THREE.SpotLight('#fff1d6',0,17,.5,.55,1.35);l.castShadow=g;if(g){l.shadow.mapSize.set(1024,1024);l.shadow.camera.near=.25;l.shadow.camera.far=17;l.shadow.bias=-.0012;l.shadow.normalBias=.02}this.sahne.add(l,l.target);return l};LS=this.L=[f(true),f(false),f(false)]}
   // Elde tutulan fener
@@ -93,6 +93,10 @@ export class Yer{
   // ---- Minibüs ----
   vanCiz(){const n=this.vn,d=this.dun;n.g?.removeFromParent();this.vanD?.removeFromParent();vanBoya(d.pk);n.g=d.model(n.ad,n.x,n.y-.1,n.z,n.rot,n.s,n.pal);const t=vanDetay(new Yigin(this.R.dis.i));t.tur?.(0);const m=this.vanD=d.parca(t,n.x,n.z,1.6);m.add(vanYazi(SM.yazi));m.position.set(n.x,n.y-.1,n.z);m.rotation.y=n.rot;this.grup.add(m)}
   // Eve alınan eşyalar: hazır yerlerine konur
+  // Saklı kedi biblosu ve evdeki rafı
+  biblo(k,x,y,z,r,o){const g=this.dun.model('kedi',x,y,z,r,o),[,,,,,,c,pu,me]=KEDI[k];g.traverse(m=>{const a=m.geometry?.attributes;if(!a?.boya)return;const B=a.boya,Q=a.ozk;for(let i=0;i<B.count;i++){B.setXYZ(i,c[0]/255,c[1]/255,c[2]/255);Q.setX(i,pu);Q.setY(i,me);Q.setZ(i,0);a.au.setXY(i,0,0)}});return g}
+  kediSakla(){const[od,x,h,z,rot]=KEDI[this.ad],r=this.R.O[this.R.no[od]],X=r.x0+x,Z=r.z0+z,g=this.biblo(this.ad,X,h,Z,rot,.6);this.bib={g,x:X,z:Z};this.et.push({p:()=>[X,h+.13,Z],r:1.6,var:()=>!!this.bib,ad:()=>['pati','Kedi biblosu','Nur bunları topluyor'],f:()=>{this.grup.remove(g);this.bib=null;K.kedi[this.ad]=1;const n=Object.keys(K.kedi).length;S.cal('al',{v:.8});S.cal('onay',{v:.6,y:0});titre([20,40,20]);if(n===7){K.kasa+=KEDI_ODUL;ui.bildir('Yedi kedi tamam! Nur ev kasana '+tl(KEDI_ODUL)+' koydu','iyi',5)}else ui.bildir('Kedi biblosu: '+n+' / 7. Evdeki rafa konacak','iyi',3.5);yaz()}})}
+  kediRaf(){const L=Object.keys(KEDI).filter(k=>K.kedi[k]);if(!L.length)return;const r=this.R.O[this.R.no.salon],x=r.x0+.13,z=r.z0+4.3,t=new Yigin(this.dun.oda(x+.2,z).i);t.kutu(0,0,0,.2,.03,1.5,[108,72,44],{ro:.5});for(const q of[-.55,.55])t.kutu(-.03,-.06,q,.13,.1,.025,[52,50,48],{ro:.45,me:.4});t.tur(1);const m=this.dun.parca(t,x+.15,z,1.5);m.position.set(x,1.42,z);this.grup.add(m);L.forEach((k,i)=>this.biblo(k,x,1.436,z-.6+i*.2,PI/2,.42))}
   evKoy(k){const e=EVES[k],r=this.R.O[this.R.no[e.oda]],x=r.x0+e.x,z=r.z0+e.z;for(const[m,y]of e.m){this.dun.model(m,x,y,z,e.rot||0,e.s||1)}if(e.b){const b={x0:x-e.b,x1:x+e.b,z0:z-e.b,z1:z+e.b,y0:0,y1:1.2,t:'esya'};this.zem.B.push(b);this.zem.kov(b,.3,h=>h.push(b))}}
   vanKur(n){const s=Math.sin(n.rot),c=Math.cos(n.rot),L=n.en[2]/2,B=n.en[0]/2;const kap=[n.x-s*(L+.1),n.z-c*(L+.1)],su=[1,-1].map(q=>[n.x+s*L*.45+c*q*(B+.05),n.z+c*L*.45-s*q*(B+.05)]);this.vanP=kap;
     if(this.is)this.et.push({p:()=>[kap[0],1.1,kap[1]],r:2,var:()=>this.can.length>0,ad:()=>['yukle','Minibüse yükle',this.can.length+' parça · '+tl(deger(this.can))],sn:.8,f:()=>this.bosalt()});
@@ -111,7 +115,7 @@ export class Yer{
   duvarArkasi(x,z){return !this.zem.gor(this.x,1.5,this.z,x,1.4,z)}
   isikSev(x,z,y=1){this.dun.renk(x,z,y,C0);return 1-Math.exp(-(C0.r*.3+C0.g*.55+C0.b*.15)*1.15)}
   zeminTur(x,z){const r=this.dun.oda(x,z);let m;if(r.dis){for(const p of this.Y.zeminler)if(x>=p.x&&x<p.x+p.w&&z>=p.z&&z<p.z+p.d)m=p.m[0]}else m=(Array.isArray(r.zemin)?r.zemin:[r.zemin])[0];if(!r.dis&&this.haliL===undefined)this.haliL=this.R.nesne.filter(n=>/^hali/.test(n.ad));if(!r.dis&&this.haliL.some(n=>x>n.k[0]&&x<n.k[2]&&z>n.k[1]&&z<n.k[3]))m='hali';return'ad_'+(ZEM[m]||'beton')}
-  async miniAc(f){this.mini=true;G.sifir();$('hud').classList.add('mini');const y=this.fener;try{return await f()}finally{this.mini=false;G.sifir()}}
+  async miniAc(f){this.mini=true;G.sifir();const y=this.fener;try{return await f()}finally{this.mini=false;G.sifir()}}
   saklan(n){if(this.gizli){const e=this.eski;this.gizli=false;this.x=e.x;this.z=e.z;this.yon=e.yon+PI;$('dolap').classList.remove('var');S.cal('kapi_kapa',{v:.5});return}if(this.kisiler.some(k=>k.d==='kov'&&k.gr>0)){ui.bildir('Görüyorlar, saklanamazsın!','kotu');return}this.eski={x:this.x,z:this.z,yon:this.yon};this.gizli=true;this.gizN=n;this.fener=false;this.x=n.x;this.z=n.z;this.yon=n.rot+PI;this.pit=0;this.boy=1.5;$('dolap').classList.add('var');S.cal('gicir',{v:.4});S.cal('kapi_kapa',{v:.5});for(const k of this.kisiler){k.gordu=false}}
   gorevYaz(){if(!this.is){ui.gorev(this.Y.ad,this.ad==='ev'?(K.depo.length?'Malı Rıza’ya götür ya da yeni iş seç':'Bilgisayardan iş seç'):'Rıza’yla konuşup mal sat');return}ui.gorev(this.is.ad,this.alarmda?'Minibüse koş, polis geliyor!':this.hedefTamam?'Minibüse dön':this.is.hedef)}
   hazirla(){this.bozukYaz();this.canYaz();this.gorevYaz();$('cantaK').hidden=!this.is;$('olcGor').hidden=$('olcSes').hidden=!this.is;S.muzik(this.is?'m_sinsi':this.ad==='ev'?'':'')}
@@ -158,7 +162,7 @@ export class Yer{
     this.sesler(dt)}
   dis(k){return Math.hypot(k.x-this.x,k.z-this.z)}
   fenerler(){const B=this.kisiler.filter(k=>k.bekci&&k.fener&&k.k.hazir).sort((a,b)=>this.dis(a)-this.dis(b));for(let i=0;i<2;i++){const L=this.L[i+1],k=B[i],h=k&&this.dis(k)<26?15:0;L.intensity+=(h-L.intensity)*.2;if(L.intensity<.05)L.intensity=0;if(k){const a=k.yon+k.by*.55+Math.sin(this.t*.9)*.12,s=Math.sin(a),c=Math.cos(a);L.position.set(k.x+s*.42-c*.2,1.12,k.z+c*.42+s*.2);L.target.position.set(k.x+s*7,.35,k.z+c*7)}}}
-  sesler(dt){S.dinle(this.x,this.z,this.yon);const r=this.dun.oda(this.x,this.z);S.dongu('cirpit',r.dis?.3:.05);S.dongu('sehir',r.dis?.4:.12);S.dongu('oda',r.dis||!this.guc?0:.1);S.dongu('alarm',this.alarmda&&!this.bitti?.42:0);if(this.alarmda&&this.sn<28)S.dongu('siren',.05+.32*(1-this.sn/28));this.stT=(this.stT||0)-dt;if(this.stT<0){this.stT=1;const s=this.R.nesne.find(n=>/saat$/.test(n.ad)&&n.ad!=='cepsaat'&&n.ad!=='kolsaati'&&Math.hypot(n.x-this.x,n.z-this.z)<8);if(s){S.cal('saat',{x:s.x,z:s.z,m:8,v:.4,r:0});this.stT=2}}
+  sesler(dt){S.dinle(this.x,this.z,this.yon);const r=this.dun.oda(this.x,this.z);S.dongu('cirpit',r.dis?.3:.05);S.dongu('sehir',r.dis?.4:.12);S.dongu('oda',r.dis||!this.guc?0:.1);if(this.ad==='liman')S.dongu('deniz',r.dis?.42:.1);const uz=this.uglar??=this.R.nesne.filter(n=>/^(sunucu|buzdolabi2?)$/.test(n.ad)),uy=this.guc?uz.reduce((a,n)=>{const d=Math.hypot(n.x-this.x,n.z-this.z);return d<(a?.d??6)?{n,d}:a},null):null;S.dongu('ugultu',uy?(uy.n.ad==='sunucu'?.5:.22):0,uy?.n.ad==='sunucu'?1.5:1,uy?{x:uy.n.x,z:uy.n.z,m:6}:undefined);S.dongu('alarm',this.alarmda&&!this.bitti?.42:0);if(this.alarmda&&this.sn<28)S.dongu('siren',.05+.32*(1-this.sn/28));this.stT=(this.stT||0)-dt;if(this.stT<0){this.stT=1;const s=this.R.nesne.find(n=>/saat$/.test(n.ad)&&n.ad!=='cepsaat'&&n.ad!=='kolsaati'&&Math.hypot(n.x-this.x,n.z-this.z)<8);if(s){S.cal('saat',{x:s.x,z:s.z,m:8,v:.4,r:0});this.stT=2}}
     const k=this.riza;if(k&&!this.selam&&Math.hypot(k.g.position.x-this.x,k.g.position.z-this.z)<4.2){this.selam=1;const v=K.depo.length>0;S.cal(v?'r_hos':'r_yok',{x:k.g.position.x,z:k.g.position.z,m:14});this.konusT=2.6;ui.konus('Rıza',v?'Hoş geldin evlat. Göster bakalım, ne getirdin?':'Elin boş gelmişsin. Mal getir, para vereyim.')}}
   // Bozuk para: düştüğü yerde şıngırdar, bekçi oraya bakmaya gider
   bozukYaz(){const b=$('bBoz');b.hidden=!this.is;b.innerHTML=ik('boz')+`<b>${this.bozN}</b>`;b.classList.toggle('bos',!this.bozN)}

@@ -8,6 +8,16 @@ export const EVES={
   bust:{ad:'Taş büst',model:'mermerbust',fiyat:30000,acik:'Ayaklı kaidesiyle yatak odana.',oda:'yatak',x:1.0,z:.42,m:[['kaide',0],['mermerbust',.6]],b:.27},
   kahve:{ad:'Espresso makinesi',model:'kahve',fiyat:9000,acik:'Mutfak tezgâhına.',oda:'mutfak',x:1.02,z:.3,m:[['kahve',.9]]}
 };
+// Yedi kedi: her iş yerinde saklı bir biblo. [oda, x, yükseklik, z, yön, ipucu, renk, pürüz, metal]
+export const KEDI={
+  cinar:['kiler',.4,.86,.42,.7,'Çınar Sokak: Çamaşır kokusunu sever.',[240,186,74],.24,.2],
+  pasaj:['atolye',.3,1.33,1.5,1.5,'Altınoluk Pasajı: Usta çalışırken dolaptan bakar.',[214,120,70],.26,.2],
+  liman:['antrepo',14.6,.99,.8,.2,'Liman: Bir sandığın üstünde, köşede üşüyor.',[70,150,112],.2,0],
+  villa:['mutfak',.72,1.8,.5,.5,'Yalıtepe: Buzdolabının tepesine çıkmış.',[52,98,176],.15,0],
+  mezat:['kulis',2.4,.99,.72,-.2,'Haliç Mezat: Perde arkasında satılmayı bekliyor.',[168,40,34],.18,0],
+  muze:['depo',5.2,.99,6.6,2.8,'Boğaz Müzesi: Sergiye çıkamamış, depoda kalmış.',[52,50,56],.14,.1],
+  banka:['arsiv',.3,1.33,3.8,1.5,'Anadolu Bankası: Eski dosyaların bekçisi.',[238,230,212],.22,0]};
+export const KEDI_ODUL=150000;
 export const ALET={
   maymuncuk:{ad:'Maymuncuk seti',model:'maymuncuk',fiyat:0,acik:'Kilitleri sessizce açar.',ilk:1},
   set2:{ad:'Usta işi maymuncuk',model:'maymuncuk',fiyat:26000,acik:'Pimler daha yavaş düşer, tolerans artar.'},
@@ -46,8 +56,8 @@ export const IS=[
     msg:'Büyük iş. Kart müdürün masasında. Sunucu odasından kasa dairesinin kilidini düşür, sonra kadranı çöz.',
     hedef:'Kasa dairesinden 4 altın külçe al',kod:'gan:altin:4',ipucu:['Personel kapısı yandan girişe açılıyor.','Koridor lazerinin altından çömelerek geç.','Önce kart, sonra sunucu, en son kasa.']}
 ];
-const AD='gececi-1',YENI=()=>({v:1,para:6000,kasa:0,gece:1,alet:{maymuncuk:1},adet:{mama:0,sprey:0},depo:[],isler:{},say:{is:0,kazanc:0,yakalan:0,temiz:0,gorul:0,km:0,polis:0,kasa:0,kilit:0},evim:{},boya:'yesil',ist:0,sip:-1,rol:[],ayar:{ses:1,muzik:.7,has:1,hedef:1,kalite:1,titre:1,parla:1,bos:'',bosb:.3},ogr:{},son:null});
-export const K=(()=>{let k=YENI();try{const s=JSON.parse(localStorage.getItem(AD)||'null');if(s&&s.v===1){const y=YENI();k={...y,...s,say:{...y.say,...s.say},ayar:{...y.ayar,...s.ayar},alet:{...y.alet,...s.alet},adet:{...y.adet,...s.adet},evim:{...s.evim}}}}catch{}return k})();
+const AD='gececi-1',YENI=()=>({v:1,para:6000,kasa:0,gece:1,alet:{maymuncuk:1},adet:{mama:0,sprey:0},depo:[],isler:{},say:{is:0,kazanc:0,yakalan:0,temiz:0,gorul:0,km:0,polis:0,kasa:0,kilit:0},evim:{},kedi:{},boya:'yesil',ist:0,sip:-1,rol:[],ayar:{ses:1,muzik:.7,has:1,hedef:1,kalite:1,titre:1,parla:1,bos:'',bosb:.3},ogr:{},son:null});
+export const K=(()=>{let k=YENI();try{const s=JSON.parse(localStorage.getItem(AD)||'null');if(s&&s.v===1){const y=YENI();k={...y,...s,say:{...y.say,...s.say},ayar:{...y.ayar,...s.ayar},alet:{...y.alet,...s.alet},adet:{...y.adet,...s.adet},evim:{...s.evim},kedi:{...s.kedi}}}}catch{}return k})();
 export const yaz=()=>{try{localStorage.setItem(AD,JSON.stringify(K))}catch{}};
 export const sifirla=()=>{const y=YENI();y.ayar=K.ayar;for(const k in K)delete K[k];Object.assign(K,y);yaz()};
 export const yukle=d=>{if(!d||d.v!==1)return;for(const k in K)delete K[k];Object.assign(K,d)};
