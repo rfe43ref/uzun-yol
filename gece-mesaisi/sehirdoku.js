@@ -1,6 +1,7 @@
 // Şehrin gölgelendiricileri: sokak lambaları formülle aydınlatır, pencereler hesapla çizilir
 import * as THREE from 'three';
 import {PAY,U} from './dunya.js';
+import {vitrinMat} from './vitrin.js';
 export const PX=66,PZ=58,NX=7,NZ=6,YOL=6,KAL=9;       // ada aralığı, yarım yol, bina çizgisi
 const V=THREE.Vector3;
 export const S={uZ:{value:0},uLm:{value:Array.from({length:6},()=>new THREE.Vector4(0,-99,0,0))},uKip:{value:0},uVp:{value:new V(0,0,0)},uVd:{value:new V(0,0,1)},uVg:{value:0},uPo:{value:Array.from({length:3},()=>new THREE.Vector4(0,0,0,0))},uKat:U.uKat,uYz:U.uYz,uAtlas:{value:null},uAtlasN:{value:null},uKG:{value:new Float32Array(25).fill(.2)},uTab:{value:null},uSisR:{value:new THREE.Color('#17181d')},uSisD:{value:.0062},uAy:{value:new V(-.42,.66,-.5).normalize()},uEv:{value:new THREE.Vector4(0,0,0,0)}};
@@ -66,7 +67,7 @@ vec3 c=a*d+s*(vT<.5?mix(.35,1.,su):.25)+yan*fr*mix(.35,1.,su)*(1.-ro);${SON}}`);
 void main(){vec3 v=normalize(cameraPosition-vP),n=normalize(vNr);float uz=length(cameraPosition-vP),t=vC.w,ka=floor(vC.a*0.+h1(vec2(t,1.))*4.);float u=vD.x,y=vD.y,W=vW.x,H=vW.y;vec3 a;float ro=.85;vec3 is=vec3(0.);
 if(n.y>.5||W<=0.){a=vec3(.05,.048,.046);}
 else{vec2 q=vec2(u,y);float l=ka<1.?18.:ka<3.?5.:9.;vec3 d=doku(q*(l==18.?.55:.32),l);a=vC.rgb*mix(vec3(1.),d,.8);float kir=gr(vec2(u*.7,y*.18)+t*9.);a*=.62+.5*kir;float cam=0.,ya=0.;vec3 vv=vec3(dot(v,vec3(-n.z,0.,n.x)),v.y,dot(v,n));is=pencere(u,y,W,H,t,vv,v,cam,ya,uz);
-if(y<3.9){float cw=W/max(1.,floor(W/5.)),x=mod(u,cw),id=floor(u/cw)+t*31.;float c1=step(.35,x)*step(x,cw-.35)*step(.35,y)*step(y,2.95);float o=h1(vec2(id,4.));if(c1>.5){if(o<.62){a=mix(vec3(.10,.105,.11),vec3(.09,.075,.06),h1(vec2(id,8.)))*(.7+.3*step(.12,fract(y*8.)))*(.7+.5*kir);ro=.5;}else{cam=1.;float pr=smoothstep(.05,.12,abs(mod(x,1.6)-.8)-.68);a=vec3(.02);vec3 r=mix(vec3(1.,.75,.45),vec3(.75,.9,1.),step(.7,h1(vec2(id,5.))));float rf=fract(y*1.55),ru=x*(5.+4.*h1(vec2(id,floor(y*1.55)))),rk=h1(vec2(floor(ru),floor(y*1.55)+id)),uz2=smoothstep(60.,15.,uz);vec3 ic2=mix(vec3(.42),mix(vec3(.55,.2,.12),mix(vec3(.2,.36,.3),vec3(.75,.65,.42),step(.6,rk)),step(.35,rk)),.75);float es=step(.10,rf)*step(rf,.35+.45*rk)*step(.14,fract(ru))*step(y,2.3)*uz2;float raf=1.-.65*step(rf,.07)*uz2;is=r*mix(.34,.75,smoothstep(.4,2.9,y))*raf*mix(vec3(1.),ic2,es*.9)*step(o,.90)*(1.-pr)*.62;}}else a*=.6;}
+if(y<3.9)a*=.62;
 float kat=smoothstep(.05,.0,abs(mod(y-3.9,3.05))-.03);a*=1.-.35*kat;if(y>H-.35)a*=1.25;
 if(cam>.0){a=mix(a,vec3(.012),cam);ro=mix(ro,.12,cam);}}
 vec3 d=ortam(n),s=vec3(0.);lambalar(vP,n,v,ro,d,s);araclar(vP,n,v,ro,d,s);float ao=smoothstep(-.5,3.,vP.y)*.4+.6;vec3 c=a*d*ao+s*(ro<.3?.5:.05)+is;if(ro<.3)c+=uSisR*.5*(.04+pow(1.-max(dot(n,v),0.),4.));${SON}}`);
@@ -89,9 +90,14 @@ vec3 c=a*d*(1.-me*.6)+s*mix(vec3(.25),a,me)*(1.-ro*.6)+y*fr*(1.-ro)*1.1+a*vB.a*2
 #include <tonemapping_fragment>
 #include <colorspace_fragment>`:SON}}`;
   M.arac=mk(AV,AF(0));M.aracC=mk(AV,AF(1),{transparent:true,depthWrite:false});
+  // Yaya: duruşu dokudan okur, kumaş rengini kişiye göre değiştirir
+  M.yayaYap=(t,tex)=>{const m=mk(`uniform sampler2D uPz;attribute vec3 cl;attribute vec2 kn;attribute vec4 iY,iK;attribute vec3 iU,iA;varying vec3 vR;varying vec2 vU;varying float vYk;
+vec3 nc(float w){return vec3(mod(w,256.),mod(floor(w/256.),256.),floor(w/65536.))/127.5-1.;}
+void main(){int v=int(kn.x+.5);vec4 a=texelFetch(uPz,ivec2(v,int(iK.x+.5)),0),b=texelFetch(uPz,ivec2(v,int(iK.y+.5)),0),d=texelFetch(uPz,ivec2(v,${28}),0);vec3 p=mix(d.xyz,mix(a.xyz,b.xyz,iK.z),iK.w),n=normalize(mix(nc(d.w),mix(nc(a.w),nc(b.w),iK.z),iK.w));float s=sin(iY.w),c=cos(iY.w);p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);vNr=vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c);vP=p+iY.xyz;vYk=p.y;vU=uv;float l=dot(cl,vec3(.3,.55,.15));vR=kn.y>1.5?iA*(.55+l*1.2):kn.y>.5?iU*(.55+l*1.2):cl*.72;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,`uniform sampler2D uTx;varying vec3 vR;varying vec2 vU;varying float vYk;void main(){vec3 v=normalize(cameraPosition-vP),n=normalize(vNr),a=vR*texture2D(uTx,vU).rgb,d=ortam(n)*1.3,s=vec3(0.);lambalar(vP,n,v,.8,d,s);araclar(vP,n,v,.8,d,s);d*=smoothstep(-.1,.9,vYk)*.4+.6;vec3 c=a*d+s*.04+uSisR*.25*pow(1.-max(dot(n,v),0.),3.);${SON}}`);m.uniforms={...S,uPz:{value:t},uTx:{value:tex}};return m};
   // Tabela
   M.tabela=mk(`attribute vec2 uv2;varying vec2 vU;void main(){vU=uv2;vP=(modelMatrix*vec4(position,1.)).xyz;vNr=normal;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,`uniform sampler2D uTab;varying vec2 vU;void main(){vec3 a=texture2D(uTab,vU).rgb;a*=a;vec3 v=normalize(cameraPosition-vP),d=ortam(vNr),s=vec3(0.);lambalar(vP,vNr,v,.6,d,s);float k=h1(floor(vU*8.));vec3 c=a*(d*.6+(.35+.85*k));${SON}}`,{side:THREE.DoubleSide});
   M.yazi=M.tabela.clone();M.yazi.uniforms=S;M.yazi.fragmentShader=M.tabela.fragmentShader.replace('(.35+.85*k)','.03');M.yazi.polygonOffset=true;M.yazi.polygonOffsetFactor=-2;
+  [M.vitrin,M.sizinti]=vitrinMat(mk,SON);
   // Deniz
   M.deniz=mk(`void main(){vP=(modelMatrix*vec4(position,1.)).xyz;vNr=vec3(0.,1.,0.);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,`void main(){vec3 v=normalize(cameraPosition-vP);vec2 p=vP.xz;float e=.12;
 #define DG(q) (gr((q)*.35+uZ*vec2(.35,.2))*.6+gr((q)*.9-uZ*vec2(.3,.5))*.3+gr((q)*2.3+uZ*.7)*.1)
