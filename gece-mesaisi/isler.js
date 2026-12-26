@@ -25,7 +25,7 @@ export const ALET={
   canta:{ad:'Büyük spor çanta',model:'canta',fiyat:22000,acik:'14 kilo yerine 24 kilo taşırsın.'},
   levye:{ad:'Levye',model:'levye',fiyat:9000,acik:'Kilitli kapıyı ve vitrini zorla açar. Çok ses çıkarır.'},
   mama:{ad:'Köpek maması (3’lü)',model:'mamakabi',fiyat:2500,acik:'Bekçi köpeğini susturur.',adet:3},
-  sprey:{ad:'Uyku spreyi (2’li)',model:null,ikon:'sprey',fiyat:12000,acik:'Arkadan yaklaşınca bekçiyi bir dakika uyutur.',adet:2},
+  sprey:{ad:'Uyku spreyi (2’li)',model:null,ikon:'sprey',fiyat:12000,acik:'Yüzüne sıkınca bir dakika uyutur, kovalarken bile.',adet:2},
   cam:{ad:'Elmas cam kesici',model:'camkesici',fiyat:34000,acik:'Büyük camlarda sessizce delik açar.'},
   stetoskop:{ad:'Stetoskop',model:null,ikon:'stetoskop',fiyat:42000,acik:'Kasanın doğru numarasında iğne titrer.'},
   sinyal:{ad:'Sinyal kesici',model:'telsiz',fiyat:58000,acik:'Bekçinin telsizini 20 saniye susturur.'},

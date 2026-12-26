@@ -33,6 +33,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 #gozler{position:absolute;left:50%;top:50%;width:300px;height:300px;transform:translate(-50%,-50%)}
 #ipucu{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);text-align:center;text-shadow:0 1px 3px #000,0 0 12px #000;opacity:0;transition:opacity .12s;width:max-content;max-width:min(330px,calc(var(--vw,1vw)*60))}
 #ipucu.var{opacity:1}#ipucu b{display:block;font:700 18px/1.15 Dar}#ipucu span{font-size:14px;color:var(--k2)}
+@media(max-height:480px){body:has(#konus.var) #ipucu{top:calc(50% + 12px)}}
 #konus{position:absolute;left:50%;bottom:calc(var(--sb) + 74px);transform:translateX(-50%);width:max-content;max-width:min(520px,calc(var(--vw,1vw)*56));text-align:center;background:#0f0e0cb8;padding:6px 14px;font-size:16px;opacity:0;transition:opacity .2s}
 #konus.var{opacity:1}#konus b{color:var(--y2)}
 #bildir{position:absolute;left:50%;top:calc(var(--st) + 58px);transform:translateX(-50%);display:grid;gap:5px;justify-items:center;width:max-content;max-width:calc(var(--vw,1vw)*78)}
